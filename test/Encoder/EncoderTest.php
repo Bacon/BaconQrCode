@@ -203,6 +203,28 @@ final class EncoderTest extends TestCase
         $this->assertSame($expected, (string) $qrCode);
     }
 
+    public function testChooseVersionWithExactFit() : void
+    {
+        // Version 1-L holds 19 data bytes, which are exactly 152 bits.
+        $version = $this->methods['chooseVersion']->invoke(null, 152, ErrorCorrectionLevel::L());
+        $this->assertSame(1, $version->getVersionNumber());
+
+        $version = $this->methods['chooseVersion']->invoke(null, 153, ErrorCorrectionLevel::L());
+        $this->assertSame(2, $version->getVersionNumber());
+    }
+
+    public function testEncodeContentThatExactlyFillsVersion() : void
+    {
+        // ECI (12 bits), mode (4 bits), length (8 bits) and 16 bytes fill the 152 bits of version 1-L.
+        $content = str_repeat('a', 16);
+
+        $qrCode = Encoder::encode($content, ErrorCorrectionLevel::L(), 'utf-8');
+        $this->assertSame(1, $qrCode->getVersion()->getVersionNumber());
+
+        $qrCode = Encoder::encode($content, ErrorCorrectionLevel::L(), 'utf-8', Version::getVersionForNumber(1));
+        $this->assertSame(1, $qrCode->getVersion()->getVersionNumber());
+    }
+
     public function testAppendModeInfo() : void
     {
         $bits = new BitArray();
