@@ -275,7 +275,7 @@ final class Encoder
             $numEcBytes = $ecBlocks->getTotalEcCodewords();
 
             $numDataBytes = $numBytes - $numEcBytes;
-            $totalInputBytes = intdiv($numInputBits + 8, 8);
+            $totalInputBytes = intdiv($numInputBits + 7, 8);
 
             if ($numDataBytes >= $totalInputBytes) {
                 return $version;
